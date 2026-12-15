@@ -182,7 +182,24 @@ enum TemperatureSensorSelector {
     static func isCPUTemperatureKey(_ key: String,
                                     platform: CPUTemperaturePlatform) -> Bool {
         if key.hasPrefix("Tp") || key.hasPrefix("Te") { return true }
+        #if arch(x86_64)
+        // Intel Macs name their CPU die, proximity and per-core sensors TC*
+        // (TC0P, TC0D, TC1C, ...) instead of the Apple Silicon Tp/Te families.
+        if isIntelCPUTemperatureKey(key) { return true }
+        #endif
         return platform == .appleM3Family && key.hasPrefix("Tf")
+    }
+
+    /// Intel SMC CPU sensors: TC0P/TC0D/TC0E/TC0F/TC0H, per-core TC<n>C and
+    /// the package TCXC. TCGC (the integrated GPU's PECI reading) belongs to
+    /// the GPU list instead.
+    static func isIntelCPUTemperatureKey(_ key: String) -> Bool {
+        key.hasPrefix("TC") && key != "TCGC"
+    }
+
+    /// Intel SMC GPU sensors: discrete TG* plus the integrated GPU's TCGC.
+    static func isIntelGPUTemperatureKey(_ key: String) -> Bool {
+        key.hasPrefix("TG") || key == "TCGC"
     }
 
     static func stabilizedTemperature(_ reading: Double?,
