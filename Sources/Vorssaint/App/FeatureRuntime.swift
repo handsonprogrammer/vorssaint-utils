@@ -450,8 +450,15 @@ extension AppFeature {
     var hardwareUnsupportedReason: String? {
         switch self {
         case .fanControl:
+            #if !arch(arm64)
+            // Fan control drives the Apple Silicon SMC fan keys and mode
+            // handshake; Intel SMCs use a different protocol, so this fork
+            // keeps the feature off on Intel rather than risk a bad write.
+            return "Fan control requires a Mac with Apple Silicon."
+            #else
             return FanControlHardware.hasControllableFan
                 ? nil : FeatureStrings.fanControl(L10n.shared.language).noFans
+            #endif
         default:
             return nil
         }

@@ -212,6 +212,13 @@ See the [permissions guide](docs/PERMISSIONS.md) for which features need access 
 - A Mac with Apple Silicon
 - macOS 14 Sonoma or newer
 
+> **This fork builds for Intel (x86_64) Macs.** `./build.sh` targets
+> `x86_64-apple-macosx14.0`. On Intel, fan control is unavailable, CPU and GPU
+> temperatures come from the Intel SMC sensors (TC*/TG*), and the app never
+> checks for or installs upstream updates, since those are Apple Silicon only.
+> Without a Developer ID, `./build.sh --dev --install` creates a free local
+> signing identity so permission grants survive rebuilds.
+
 ### Build it yourself
 
 ```sh
